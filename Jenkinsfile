@@ -10,19 +10,25 @@ pipeline {
 
   stages {
     stage('Checkout') {
-      steps { checkout scm }
+      steps {
+        checkout scm
+      }
     }
 
     stage('Build Docker image') {
       steps {
-        sh 'docker build -t $IMAGE_NAME .'
+        sh '''
+          echo "Construyendo imagen Docker..."
+          docker build -t $IMAGE_NAME .
+        '''
       }
     }
 
     stage('Deploy container') {
       steps {
         sh '''
-          docker rm -f $CONTAINER_NAME || true
+          echo "Recreando contenedor..."
+          (docker rm -f $CONTAINER_NAME || true)
           docker run -d --name $CONTAINER_NAME -p ${HOST_PORT}:${APP_PORT} $IMAGE_NAME
         '''
       }
@@ -49,7 +55,11 @@ pipeline {
   }
 
   post {
-    success { echo "Pipeline OK: imagen construida y app disponible en puerto ${HOST_PORT}" }
-    failure { echo "Pipeline FALLÓ: revisa consola y logs del contenedor" }
+    success {
+      echo "Pipeline OK: imagen construida y app disponible en puerto ${HOST_PORT}"
+    }
+    failure {
+      echo "Pipeline FALLÓ: revisa consola y logs del contenedor"
+    }
   }
 }
